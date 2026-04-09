@@ -87,6 +87,9 @@ else
 // Enforce HTTPS for all requests.
 app.UseHttpsRedirection();
 
+// Enable authentication middleware so JWT/cookies are read before authorization runs.
+app.UseAuthentication();
+
 // Enable authorization middleware.
 app.UseAuthorization();
 

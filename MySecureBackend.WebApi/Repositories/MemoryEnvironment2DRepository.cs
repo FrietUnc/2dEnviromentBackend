@@ -8,14 +8,14 @@ namespace MySecureBackend.WebApi.Repositories
     {
         private static List<Environment2D> environments = new List<Environment2D>();
 
-        public Task<IEnumerable<Environment2D>> SelectAsync()
+        public Task<IEnumerable<Environment2D>> SelectAsync(string ownerUserId)
         {
-            return Task.FromResult(environments.AsEnumerable());
+            return Task.FromResult(environments.Where(e => e.OwnerUserId == ownerUserId).AsEnumerable());
         }
 
-        public Task<Environment2D?> SelectAsync(Guid id)
+        public Task<Environment2D?> SelectAsync(Guid id, string ownerUserId)
         {
-            return Task.FromResult(environments.SingleOrDefault(e => e.Id == id));
+            return Task.FromResult(environments.SingleOrDefault(e => e.Id == id && e.OwnerUserId == ownerUserId));
         }
 
         public Task InsertAsync(Environment2D environment)
@@ -26,13 +26,13 @@ namespace MySecureBackend.WebApi.Repositories
 
         public async Task UpdateAsync(Environment2D environment)
         {
-            await DeleteAsync(environment.Id);
+            await DeleteAsync(environment.Id, environment.OwnerUserId);
             await InsertAsync(environment);
         }
 
-        public Task DeleteAsync(Guid id)
+        public Task DeleteAsync(Guid id, string ownerUserId)
         {
-            var env = environments.Single(e => e.Id == id);
+            var env = environments.Single(e => e.Id == id && e.OwnerUserId == ownerUserId);
             environments.Remove(env);
             return Task.CompletedTask;
         }
