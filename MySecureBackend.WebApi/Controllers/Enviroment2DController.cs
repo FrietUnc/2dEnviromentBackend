@@ -31,4 +31,44 @@ public class Environment2DController : ControllerBase
 
         return Ok(environment);
     }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<Environment2D>> GetById(Guid id)
+    {
+        var environment = await _repository.SelectAsync(id);
+
+        if (environment == null)
+            return NotFound();
+
+        return Ok(environment);
+    }
+
+    [HttpPut("{id}")]
+    public async Task<ActionResult<Environment2D>> Update(Guid id, Environment2D environment)
+    {
+        var existing = await _repository.SelectAsync(id);
+
+        if (existing == null)
+            return NotFound();
+
+        if (id != environment.Id)
+            return BadRequest("Id in route does not match Id in body.");
+
+        await _repository.UpdateAsync(environment);
+
+        return Ok(environment);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> Delete(Guid id)
+    {
+        var existing = await _repository.SelectAsync(id);
+
+        if (existing == null)
+            return NotFound();
+
+        await _repository.DeleteAsync(id);
+
+        return Ok();
+    }
 }
